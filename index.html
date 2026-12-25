@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom Timer</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-top: 180px;
+      background: #eff7b1;
+      color: #ffffff;
+    }
+
+    .timer-card {
+      background: #f4c5f376;
+      border:2px solid #0000002b;
+      padding: 2rem;
+      border-radius: 470px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(220, 124, 124, 0.2);
+      height: 200px;
+    }
+
+    .display {
+        background: #b2d3d6;
+        border-radius: 40px;
+        width:340px;
+      font-size: 5rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 3px;
+      margin: 1rem 0 1.5rem;
+      color: #ffffff;
+    }
+
+    .inputs {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.8rem;
+      font-weight: 1000;
+      color: #bebeeb;
+    }
+
+    .input-group input {
+      width: 64px;
+      padding: 0.5rem;
+      font-size: 1.1rem;
+      text-align: center;
+      border-radius: 8px;
+      border: 3px solid #3434c82b;
+      background: #8a594e25;
+      color: #ffffff;
+    }
+
+   .buttons {
+  display: flex;
+  gap: 0.9rem;
+  margin-bottom: -13px; 
+  margin-left: 90px;
+  object-position: center;
+  z-index: 2;          
+}
+
+    button {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 16px 16px 6px 6px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      border: 2px solid #7084a8fa;
+    }
+
+    button:hover {
+      opacity: 0.78;
+    }
+
+    #startBtn { background: #9bb3d6fc; color: #ffffff; }
+    #pauseBtn { background: #9bb3d6fc;color: #ffffff; }
+    #resetBtn { background:#9bb3d6fc; color: #ffffff; }
+  </style>
+</head>
+<body>
+    <div class="stopwatch">
+    <div class="buttons">
+      <button id="startBtn">Start</button>
+      <button id="pauseBtn">Pause</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+
+  <div class="timer-card">
+    <div id="display" class="display">00:00:10</div>
+  
+
+    <div class="inputs">
+      <div class="input-group">
+        <label for="hours">Hours</label>
+        <input type="number" id="hours" min="0" max="99" value="0" />
+      </div>
+      <div class="input-group">
+        <label for="minutes">Minutes</label>
+        <input type="number" id="minutes" min="0" max="59" value="0" />
+      </div>
+      <div class="input-group">
+        <label for="seconds">Seconds</label>
+        <input type="number" id="seconds" min="0" max="59" value="10" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+    const hoursInput = document.getElementById("hours");
+    const minutesInput = document.getElementById("minutes");
+    const secondsInput = document.getElementById("seconds");
+
+    let timerInterval = null;
+    let totalSeconds = getInputSeconds();
+
+    function getInputSeconds() {
+      const h = Math.max(0, parseInt(hoursInput.value, 10) || 0);
+      const m = Math.max(0, parseInt(minutesInput.value, 10) || 0);
+      const s = Math.max(0, parseInt(secondsInput.value, 10) || 0);
+      return h * 3600 + m * 60 + s;
+    }
+
+    function formatTime(secs) {
+      const h = Math.floor(secs / 3600);
+      const m = Math.floor((secs % 3600) / 60);
+      const s = secs % 60;
+      return [h, m, s].map((v) => String(v).padStart(2, "0")).join(":");
+    }
+
+    function updateDisplay() {
+      display.textContent = formatTime(totalSeconds);
+    }
+
+    function applyInputs() {
+      if (timerInterval) return;
+      totalSeconds = getInputSeconds();
+      updateDisplay();
+    }
+
+    [hoursInput, minutesInput, secondsInput].forEach((input) => {
+      input.addEventListener("input", applyInputs);
+    });
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      if (timerInterval) return;
+      if (totalSeconds <= 0) totalSeconds = getInputSeconds();
+      if (totalSeconds <= 0) return;
+
+      display.style.color = "#7ee787";
+      timerInterval = setInterval(() => {
+        totalSeconds--;
+        updateDisplay();
+
+        if (totalSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          display.textContent = "00:00:00";
+          display.style.color = "#f85149";
+        }
+      }, 1000);
+    });
+
+    document.getElementById("pauseBtn").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      totalSeconds = getInputSeconds();
+      display.style.color = "#7ee787";
+      updateDisplay();
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
